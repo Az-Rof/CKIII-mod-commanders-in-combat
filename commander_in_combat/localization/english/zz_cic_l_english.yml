@@ -1,0 +1,49 @@
+l_english:
+ # Modifiers
+ commander_active_combatant_tier1_modifier:0 "Commander Active Combatant (Competent)"
+ commander_active_combatant_tier1_modifier_desc:0 "This commander personally fights alongside their soldiers on the battlefield."
+ commander_active_combatant_tier2_modifier:0 "Commander Active Combatant (Skilled)"
+ commander_active_combatant_tier2_modifier_desc:0 "This commander's prowess inspires their knights and deals notable damage in combat."
+ commander_active_combatant_tier3_modifier:0 "Commander Active Combatant (Formidable)"
+ commander_active_combatant_tier3_modifier_desc:0 "This commander personally slays enemy combatants, significantly bolstering army efficiency."
+ commander_active_combatant_tier4_modifier:0 "Commander Active Combatant (Legendary Warrior)"
+ commander_active_combatant_tier4_modifier_desc:0 "An unbeatable presence on the field, this commander fights like a legendary champion of war."
+
+ # Toasts & Notifications
+ cic_commander_slays_knight_toast_title:0 "Commander Slays Enemy Knight"
+ cic_commander_won_duel_toast_title:0 "Commander Won Battlefield Duel"
+ cic_commander_lost_duel_toast_title:0 "Commander Wounded in Battlefield Duel"
+ cic_commander_heroic_charge_toast_title:0 "Commander Leads Heroic Charge"
+
+ # Battle Log Events
+ commander_killed_enemy_knight:0 "The commander personally cut down an enemy knight in combat!"
+ commander_won_duel:0 "The commander engaged the enemy commander in single combat and prevailed!"
+ commander_lost_duel:0 "The commander engaged the enemy commander in single combat and was wounded!"
+ commander_heroic_charge_event:0 "The commander led a devastating frontline charge into enemy ranks!"
+
+ # Game Rules Headers & Categories
+ game_rules_header_cic_rules:0 "Commanders in Combat"
+
+ rule_cic_commander_combat_frequency:0 "Commanders in Combat: Event Frequency"
+ setting_cic_freq_normal:0 "Standard"
+ setting_cic_freq_normal_desc:0 "Commanders actively participate in battle duels and combat events with standard frequency."
+ setting_cic_freq_high:0 "High (Brutal)"
+ setting_cic_freq_high_desc:0 "Commanders engage in duels and frontline slaughter twice as often."
+ setting_cic_freq_low:0 "Low (Rare)"
+ setting_cic_freq_low_desc:0 "Commanders engage in duels and active combat events rarely."
+
+ rule_cic_commander_mortality_risk:0 "Commanders in Combat: Mortality Risk"
+ setting_cic_risk_normal:0 "Standard Risk"
+ setting_cic_risk_normal_desc:0 "Commanders suffer standard wounds and risks in combat duels."
+ setting_cic_risk_deadly:0 "Deadly (Hardcore)"
+ setting_cic_risk_deadly_desc:0 "Losing a commander duel carries a high chance of instant fatality."
+ setting_cic_risk_safe:0 "Protected (No Death)"
+ setting_cic_risk_safe_desc:0 "Commanders can engage in duels and suffer stress or minor wounds, but are protected from fatal duel outcomes."
+
+ rule_cic_ai_participation:0 "Commanders in Combat: AI Participation"
+ setting_cic_ai_all:0 "Player & AI"
+ setting_cic_ai_all_desc:0 "Both Player and AI army commanders actively participate in battlefield combat."
+ setting_cic_ai_player_only:0 "Player Only"
+ setting_cic_ai_player_only_desc:0 "Only Player army commanders fight actively in combat; AI commanders remain passive."
+ setting_cic_ai_ai_only:0 "AI Only"
+ setting_cic_ai_ai_only_desc:0 "Only AI army commanders fight actively in combat."

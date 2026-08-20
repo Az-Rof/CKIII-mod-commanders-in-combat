@@ -1,0 +1,8 @@
+version="1.0"
+tags={
+	"Gameplay"
+	"Warfare"
+	"Military"
+}
+name="Commanders in Combat"
+supported_version="1.19.*"

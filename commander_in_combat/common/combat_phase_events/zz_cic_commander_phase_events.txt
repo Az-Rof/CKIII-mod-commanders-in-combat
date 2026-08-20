@@ -1,0 +1,420 @@
+# Combat phase events for commanders integrated with In-Game Rules settings (Crash-Proof, Symmetric Player & AI)
+
+commander_slays_enemy_knight = {
+	type = commander
+
+	is_valid = {
+		exists = root
+		is_alive = yes
+		is_adult = yes
+		is_incapable = no
+		is_imprisoned = no
+		prowess >= 8
+		exists = scope:combat_side
+		exists = scope:combat_side.enemy_side
+
+		# Game Rule: AI Participation
+		NOR = {
+			AND = {
+				is_ai = yes
+				has_game_rule = cic_ai_player_only
+			}
+			AND = {
+				is_ai = no
+				has_game_rule = cic_ai_ai_only
+			}
+		}
+
+		scope:combat_side.enemy_side = {
+			any_side_knight = {
+				is_alive = yes
+				is_imprisoned = no
+			}
+		}
+	}
+
+	chance = {
+		base = 120
+
+		# Game Rule: Frequency Modifier
+		modifier = {
+			factor = 2.0
+			has_game_rule = cic_freq_high
+		}
+		modifier = {
+			factor = 0.5
+			has_game_rule = cic_freq_low
+		}
+
+		modifier = {
+			factor = {
+				value = prowess
+				divide = 10
+				min = 0.5
+			}
+		}
+		modifier = {
+			factor = 2
+			has_trait = brave
+		}
+		modifier = {
+			factor = 2.5
+			has_trait = wrathful
+		}
+		modifier = {
+			factor = 3
+			has_trait = berserker
+		}
+		modifier = {
+			factor = 0.25
+			has_trait = craven
+		}
+	}
+
+	effect = {
+		save_scope_as = commander
+
+		if = {
+			limit = {
+				exists = scope:commander
+				scope:commander = { is_alive = yes }
+				scope:combat_side.enemy_side = {
+					any_side_knight = {
+						is_alive = yes
+						is_imprisoned = no
+						this.prowess <= scope:commander.prowess_for_combat_event_opponent
+					}
+				}
+			}
+
+			scope:combat_side.enemy_side = {
+				random_side_knight = {
+					limit = {
+						is_alive = yes
+						is_imprisoned = no
+						this.prowess <= scope:commander.prowess_for_combat_event_opponent
+					}
+					save_scope_as = enemy_knight
+				}
+			}
+
+			if = {
+				limit = {
+					exists = scope:enemy_knight
+					scope:enemy_knight = { is_alive = yes }
+				}
+
+				scope:enemy_knight = {
+					death = {
+						death_reason = death_battle
+						killer = scope:commander
+					}
+				}
+
+				scope:commander = {
+					add_prestige = knight_prestige_gain_on_kill
+					knight_increase_prowess_chance_effect = yes
+				}
+
+				scope:combat_side = {
+					battle_event = {
+						key = "commander_killed_enemy_knight"
+						left_portrait = scope:commander
+						right_portrait = scope:enemy_knight
+						type = death
+						target_right = yes
+					}
+				}
+
+				send_interface_toast = {
+					type = event_slain_combatants_good
+					title = cic_commander_slays_knight_toast_title
+					left_icon = scope:commander
+					right_icon = scope:enemy_knight
+				}
+			}
+		}
+	}
+}
+
+commander_duel_enemy_commander = {
+	type = commander
+
+	is_valid = {
+		exists = root
+		is_alive = yes
+		is_adult = yes
+		is_incapable = no
+		is_imprisoned = no
+		prowess >= 10
+		exists = scope:combat_side
+		exists = scope:combat_side.enemy_side
+		exists = scope:combat_side.enemy_side.side_commander
+
+		# Game Rule: AI Participation
+		NOR = {
+			AND = {
+				is_ai = yes
+				has_game_rule = cic_ai_player_only
+			}
+			AND = {
+				is_ai = no
+				has_game_rule = cic_ai_ai_only
+			}
+		}
+
+		scope:combat_side.enemy_side.side_commander = {
+			is_alive = yes
+			is_adult = yes
+			is_incapable = no
+			is_imprisoned = no
+		}
+	}
+
+	chance = {
+		base = 80
+
+		# Game Rule: Frequency Modifier
+		modifier = {
+			factor = 2.0
+			has_game_rule = cic_freq_high
+		}
+		modifier = {
+			factor = 0.5
+			has_game_rule = cic_freq_low
+		}
+
+		modifier = {
+			factor = 1.5
+			has_trait = brave
+		}
+		modifier = {
+			factor = 2
+			has_trait = rival
+		}
+		modifier = {
+			factor = 2
+			has_trait = berserker
+		}
+		modifier = {
+			factor = 0.1
+			has_trait = craven
+		}
+	}
+
+	effect = {
+		save_scope_as = commander
+
+		if = {
+			limit = {
+				exists = scope:commander
+				scope:commander = { is_alive = yes }
+				exists = scope:combat_side.enemy_side.side_commander
+				scope:combat_side.enemy_side.side_commander = { is_alive = yes }
+			}
+
+			scope:combat_side.enemy_side.side_commander = {
+				save_scope_as = enemy_commander
+			}
+
+			if = {
+				# Our commander has higher prowess
+				limit = {
+					scope:commander.prowess > scope:enemy_commander.prowess
+				}
+
+				if = {
+					# Game Rule: Deadly Risk causes death in duel
+					limit = {
+						has_game_rule = cic_risk_deadly
+					}
+					scope:enemy_commander = {
+						death = {
+							death_reason = death_battle
+							killer = scope:commander
+						}
+					}
+				}
+				else = {
+					scope:enemy_commander = {
+						increase_wounds_effect = { REASON = fight }
+					}
+				}
+
+				scope:commander = {
+					add_prestige = 100
+					knight_increase_prowess_chance_effect = yes
+				}
+
+				scope:combat_side = {
+					battle_event = {
+						key = "commander_won_duel"
+						left_portrait = scope:commander
+						right_portrait = scope:enemy_commander
+						type = wound
+						target_right = yes
+					}
+				}
+
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = cic_commander_won_duel_toast_title
+					left_icon = scope:commander
+					right_icon = scope:enemy_commander
+				}
+			}
+			else_if = {
+				# Enemy commander has higher prowess
+				limit = {
+					scope:enemy_commander.prowess > scope:commander.prowess
+				}
+
+				if = {
+					# Game Rule: Safe Risk protects commander from death
+					limit = {
+						has_game_rule = cic_risk_safe
+					}
+					scope:commander = {
+						add_stress = 15
+					}
+				}
+				else_if = {
+					# Game Rule: Deadly Risk causes death
+					limit = {
+						has_game_rule = cic_risk_deadly
+					}
+					scope:commander = {
+						death = {
+							death_reason = death_battle
+							killer = scope:enemy_commander
+						}
+					}
+				}
+				else = {
+					# Normal Risk: wound
+					scope:commander = {
+						increase_wounds_effect = { REASON = fight }
+					}
+				}
+
+				scope:enemy_commander = {
+					add_prestige = 100
+					knight_increase_prowess_chance_effect = yes
+				}
+
+				scope:combat_side = {
+					battle_event = {
+						key = "commander_lost_duel"
+						left_portrait = scope:commander
+						right_portrait = scope:enemy_commander
+						type = wound
+						target_left = yes
+					}
+				}
+
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = cic_commander_lost_duel_toast_title
+					left_icon = scope:commander
+					right_icon = scope:enemy_commander
+				}
+			}
+			else = {
+				# Equal prowess
+				scope:commander = {
+					add_prestige = 25
+				}
+				scope:enemy_commander = {
+					add_prestige = 25
+				}
+			}
+		}
+	}
+}
+
+commander_heroic_charge = {
+	type = commander
+
+	is_valid = {
+		exists = root
+		is_alive = yes
+		is_adult = yes
+		is_incapable = no
+		is_imprisoned = no
+		prowess >= 14
+
+		# Game Rule: AI Participation
+		NOR = {
+			AND = {
+				is_ai = yes
+				has_game_rule = cic_ai_player_only
+			}
+			AND = {
+				is_ai = no
+				has_game_rule = cic_ai_ai_only
+			}
+		}
+	}
+
+	chance = {
+		base = 100
+
+		# Game Rule: Frequency Modifier
+		modifier = {
+			factor = 2.0
+			has_game_rule = cic_freq_high
+		}
+		modifier = {
+			factor = 0.5
+			has_game_rule = cic_freq_low
+		}
+
+		modifier = {
+			factor = {
+				value = prowess
+				divide = 14
+			}
+		}
+		modifier = {
+			factor = 2
+			has_trait = brave
+		}
+		modifier = {
+			factor = 2
+			has_trait = giant
+		}
+	}
+
+	effect = {
+		save_scope_as = commander
+
+		if = {
+			limit = {
+				exists = scope:commander
+				scope:commander = { is_alive = yes }
+			}
+
+			scope:commander = {
+				add_prestige = 50
+				if = {
+					limit = { has_trait = brave }
+					add_stress = -10
+				}
+			}
+
+			scope:combat_side = {
+				battle_event = {
+					key = "commander_heroic_charge_event"
+					left_portrait = scope:commander
+					type = death
+				}
+			}
+
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = cic_commander_heroic_charge_toast_title
+				left_icon = scope:commander
+			}
+		}
+	}
+}

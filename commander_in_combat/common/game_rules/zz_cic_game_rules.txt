@@ -1,0 +1,43 @@
+# Game Rules for Commanders in Combat mod
+
+cic_commander_combat_frequency = {
+	default = cic_freq_normal
+
+	cic_freq_normal = {
+		group = "cic_rules"
+	}
+	cic_freq_high = {
+		group = "cic_rules"
+	}
+	cic_freq_low = {
+		group = "cic_rules"
+	}
+}
+
+cic_commander_mortality_risk = {
+	default = cic_risk_normal
+
+	cic_risk_normal = {
+		group = "cic_rules"
+	}
+	cic_risk_deadly = {
+		group = "cic_rules"
+	}
+	cic_risk_safe = {
+		group = "cic_rules"
+	}
+}
+
+cic_ai_participation = {
+	default = cic_ai_all
+
+	cic_ai_all = {
+		group = "cic_rules"
+	}
+	cic_ai_player_only = {
+		group = "cic_rules"
+	}
+	cic_ai_ai_only = {
+		group = "cic_rules"
+	}
+}

@@ -1,0 +1,83 @@
+# On-action handlers for applying commander prowess combat boosts (Player & AI, respecting Game Rules)
+
+on_combat_start = {
+	effect = {
+		every_side = {
+			if = {
+				limit = {
+					exists = side_commander
+					side_commander ?= {
+						is_alive = yes
+						is_adult = yes
+						is_incapable = no
+						is_imprisoned = no
+						NOR = {
+							AND = {
+								is_ai = yes
+								has_game_rule = cic_ai_player_only
+							}
+							AND = {
+								is_ai = no
+								has_game_rule = cic_ai_ai_only
+							}
+						}
+					}
+				}
+				side_commander = {
+					if = {
+						limit = { prowess >= 25 }
+						add_character_modifier = {
+							modifier = commander_active_combatant_tier4_modifier
+							days = 60
+						}
+					}
+					else_if = {
+						limit = { prowess >= 18 }
+						add_character_modifier = {
+							modifier = commander_active_combatant_tier3_modifier
+							days = 60
+						}
+					}
+					else_if = {
+						limit = { prowess >= 12 }
+						add_character_modifier = {
+							modifier = commander_active_combatant_tier2_modifier
+							days = 60
+						}
+					}
+					else_if = {
+						limit = { prowess >= 6 }
+						add_character_modifier = {
+							modifier = commander_active_combatant_tier1_modifier
+							days = 60
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+on_combat_end_winner = {
+	effect = {
+		every_side_commander = {
+			limit = { exists = this }
+			remove_character_modifier = commander_active_combatant_tier1_modifier
+			remove_character_modifier = commander_active_combatant_tier2_modifier
+			remove_character_modifier = commander_active_combatant_tier3_modifier
+			remove_character_modifier = commander_active_combatant_tier4_modifier
+		}
+	}
+}
+
+on_combat_end_loser = {
+	effect = {
+		every_side_commander = {
+			limit = { exists = this }
+			remove_character_modifier = commander_active_combatant_tier1_modifier
+			remove_character_modifier = commander_active_combatant_tier2_modifier
+			remove_character_modifier = commander_active_combatant_tier3_modifier
+			remove_character_modifier = commander_active_combatant_tier4_modifier
+		}
+	}
+}

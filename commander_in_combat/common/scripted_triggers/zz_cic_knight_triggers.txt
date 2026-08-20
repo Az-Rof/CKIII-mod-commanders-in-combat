@@ -1,0 +1,10 @@
+# Scripted triggers for Commander in Combat mod
+
+# Validates if a commander is fit to fight actively as a knight on the battlefield
+cic_commander_can_be_knight_trigger = {
+	is_alive = yes
+	is_adult = yes
+	is_incapable = no
+	is_imprisoned = no
+	prowess >= 4
+}

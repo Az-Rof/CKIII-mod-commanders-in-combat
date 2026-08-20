@@ -1,0 +1,28 @@
+# Modifiers applied to Commanders actively participating in combat based on their Prowess (Player & AI)
+
+commander_active_combatant_tier1_modifier = {
+	icon = prowess_positive
+	advantage = 3
+	knight_effectiveness_mult = 0.15
+}
+
+commander_active_combatant_tier2_modifier = {
+	icon = prowess_positive
+	advantage = 6
+	knight_effectiveness_mult = 0.30
+	army_damage_mult = 0.05
+}
+
+commander_active_combatant_tier3_modifier = {
+	icon = prowess_positive
+	advantage = 10
+	knight_effectiveness_mult = 0.50
+	army_damage_mult = 0.10
+}
+
+commander_active_combatant_tier4_modifier = {
+	icon = prowess_positive
+	advantage = 15
+	knight_effectiveness_mult = 0.75
+	army_damage_mult = 0.15
+}
