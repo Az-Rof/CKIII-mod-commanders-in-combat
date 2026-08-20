@@ -1,5 +1,6 @@
-# Combat phase events for commanders integrated with In-Game Rules settings (Crash-Proof, Symmetric Player & AI)
+# 3 Distinct Categories of Commander Combat Actions (Crash-Proof, Performance-Optimized, All Battle Deaths set to death_battle)
 
+# Category 1A: Commander Slays Enemy Knight
 commander_slays_enemy_knight = {
 	type = commander
 
@@ -126,9 +127,11 @@ commander_slays_enemy_knight = {
 					}
 				}
 
-				send_interface_toast = {
-					type = event_slain_combatants_good
+				# Send message to right-side notification feed for vs events
+				send_interface_message = {
+					type = msg_combat_event
 					title = cic_commander_slays_knight_toast_title
+					desc = commander_killed_enemy_knight
 					left_icon = scope:commander
 					right_icon = scope:enemy_knight
 				}
@@ -137,6 +140,8 @@ commander_slays_enemy_knight = {
 	}
 }
 
+
+# Category 1B: Commander Duel (Enemy Commander / Ruler)
 commander_duel_enemy_commander = {
 	type = commander
 
@@ -146,7 +151,7 @@ commander_duel_enemy_commander = {
 		is_adult = yes
 		is_incapable = no
 		is_imprisoned = no
-		prowess >= 10
+		prowess >= 8
 		exists = scope:combat_side
 		exists = scope:combat_side.enemy_side
 		exists = scope:combat_side.enemy_side.side_commander
@@ -172,7 +177,7 @@ commander_duel_enemy_commander = {
 	}
 
 	chance = {
-		base = 80
+		base = 90
 
 		# Game Rule: Frequency Modifier
 		modifier = {
@@ -189,15 +194,11 @@ commander_duel_enemy_commander = {
 			has_trait = brave
 		}
 		modifier = {
-			factor = 2
-			has_trait = rival
-		}
-		modifier = {
-			factor = 2
+			factor = 2.0
 			has_trait = berserker
 		}
 		modifier = {
-			factor = 0.1
+			factor = 0.2
 			has_trait = craven
 		}
 	}
@@ -217,14 +218,14 @@ commander_duel_enemy_commander = {
 				save_scope_as = enemy_commander
 			}
 
+			# Compare Commander Combat Power
 			if = {
-				# Our commander has higher prowess
 				limit = {
-					scope:commander.prowess > scope:enemy_commander.prowess
+					scope:commander.cic_commander_combat_power > scope:enemy_commander.cic_commander_combat_power
 				}
 
+				# Victory in duel
 				if = {
-					# Game Rule: Deadly Risk causes death in duel
 					limit = {
 						has_game_rule = cic_risk_deadly
 					}
@@ -256,21 +257,22 @@ commander_duel_enemy_commander = {
 					}
 				}
 
-				send_interface_toast = {
-					type = event_toast_effect_good
+				# Send message to right-side notification feed for vs events
+				send_interface_message = {
+					type = msg_combat_event
 					title = cic_commander_won_duel_toast_title
+					desc = commander_won_duel
 					left_icon = scope:commander
 					right_icon = scope:enemy_commander
 				}
 			}
 			else_if = {
-				# Enemy commander has higher prowess
 				limit = {
-					scope:enemy_commander.prowess > scope:commander.prowess
+					scope:enemy_commander.cic_commander_combat_power > scope:commander.cic_commander_combat_power
 				}
 
+				# Defeat in duel
 				if = {
-					# Game Rule: Safe Risk protects commander from death
 					limit = {
 						has_game_rule = cic_risk_safe
 					}
@@ -279,7 +281,6 @@ commander_duel_enemy_commander = {
 					}
 				}
 				else_if = {
-					# Game Rule: Deadly Risk causes death
 					limit = {
 						has_game_rule = cic_risk_deadly
 					}
@@ -291,7 +292,6 @@ commander_duel_enemy_commander = {
 					}
 				}
 				else = {
-					# Normal Risk: wound
 					scope:commander = {
 						increase_wounds_effect = { REASON = fight }
 					}
@@ -312,26 +312,25 @@ commander_duel_enemy_commander = {
 					}
 				}
 
-				send_interface_toast = {
-					type = event_toast_effect_bad
+				# Send message to right-side notification feed for vs events
+				send_interface_message = {
+					type = msg_combat_event
 					title = cic_commander_lost_duel_toast_title
+					desc = commander_lost_duel
 					left_icon = scope:commander
 					right_icon = scope:enemy_commander
 				}
 			}
 			else = {
-				# Equal prowess
-				scope:commander = {
-					add_prestige = 25
-				}
-				scope:enemy_commander = {
-					add_prestige = 25
-				}
+				scope:commander = { add_prestige = 25 }
+				scope:enemy_commander = { add_prestige = 25 }
 			}
 		}
 	}
 }
 
+
+# Category 2: Heroic Action (Frontline Charge & Enemy Morale Shatter - Kept as Toast)
 commander_heroic_charge = {
 	type = commander
 
@@ -341,7 +340,7 @@ commander_heroic_charge = {
 		is_adult = yes
 		is_incapable = no
 		is_imprisoned = no
-		prowess >= 14
+		prowess >= 12
 
 		# Game Rule: AI Participation
 		NOR = {
@@ -359,7 +358,6 @@ commander_heroic_charge = {
 	chance = {
 		base = 100
 
-		# Game Rule: Frequency Modifier
 		modifier = {
 			factor = 2.0
 			has_game_rule = cic_freq_high
@@ -370,18 +368,96 @@ commander_heroic_charge = {
 		}
 
 		modifier = {
-			factor = {
-				value = prowess
-				divide = 14
-			}
-		}
-		modifier = {
-			factor = 2
+			factor = 2.0
 			has_trait = brave
 		}
 		modifier = {
-			factor = 2
-			has_trait = giant
+			factor = 2.5
+			has_trait = berserker
+		}
+	}
+
+	effect = {
+		save_scope_as = commander
+
+		if = {
+			limit = {
+				exists = scope:commander
+				scope:commander = { is_alive = yes }
+			}
+
+			scope:commander = {
+				add_prestige = 75
+				add_dread = 2
+				if = {
+					limit = { has_trait = brave }
+					add_stress = -15
+				}
+			}
+
+			scope:combat_side = {
+				battle_event = {
+					key = "commander_heroic_charge_event"
+					left_portrait = scope:commander
+					type = death
+				}
+			}
+
+			# Transient Toast for Heroic Charge
+			send_interface_toast = {
+				type = event_toast_effect_good
+				title = cic_commander_heroic_charge_toast_title
+				left_icon = scope:commander
+			}
+		}
+	}
+}
+
+
+# Category 3: Tactical Defensive Action (Flank Reorganization - Kept as Toast)
+commander_tactical_defense = {
+	type = commander
+
+	is_valid = {
+		exists = root
+		is_alive = yes
+		is_adult = yes
+		is_incapable = no
+		is_imprisoned = no
+		martial >= 12
+
+		# Game Rule: AI Participation
+		NOR = {
+			AND = {
+				is_ai = yes
+				has_game_rule = cic_ai_player_only
+			}
+			AND = {
+				is_ai = no
+				has_game_rule = cic_ai_ai_only
+			}
+		}
+	}
+
+	chance = {
+		base = 90
+
+		modifier = {
+			factor = 2.0
+			has_game_rule = cic_freq_high
+		}
+		modifier = {
+			factor = 0.5
+			has_game_rule = cic_freq_low
+		}
+
+		modifier = {
+			factor = 1.5
+			martial >= 18
+		}
+		modifier = {
+			factor = 1.5
+			has_trait = patient
 		}
 	}
 
@@ -396,23 +472,20 @@ commander_heroic_charge = {
 
 			scope:commander = {
 				add_prestige = 50
-				if = {
-					limit = { has_trait = brave }
-					add_stress = -10
-				}
 			}
 
 			scope:combat_side = {
 				battle_event = {
-					key = "commander_heroic_charge_event"
+					key = "commander_tactical_defense_event"
 					left_portrait = scope:commander
-					type = death
+					type = wound
 				}
 			}
 
+			# Transient Toast for Tactical Defense
 			send_interface_toast = {
 				type = event_toast_effect_good
-				title = cic_commander_heroic_charge_toast_title
+				title = cic_commander_tactical_defense_toast_title
 				left_icon = scope:commander
 			}
 		}

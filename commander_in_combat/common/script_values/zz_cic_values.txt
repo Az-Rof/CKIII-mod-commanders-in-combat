@@ -1,0 +1,33 @@
+# Script values for Commanders in Combat mod
+
+cic_commander_combat_power = {
+	value = prowess
+	multiply = 2.0
+
+	add = {
+		value = martial
+		multiply = 0.5
+	}
+
+	# Personality Traits Influence
+	if = {
+		limit = { has_trait = brave }
+		add = 10
+	}
+	if = {
+		limit = { has_trait = berserker }
+		add = 15
+	}
+	if = {
+		limit = { has_trait = wrathful }
+		add = 10
+	}
+	if = {
+		limit = { has_trait = lifestyle_blademaster }
+		add = 12
+	}
+	if = {
+		limit = { has_trait = craven }
+		add = -15
+	}
+}

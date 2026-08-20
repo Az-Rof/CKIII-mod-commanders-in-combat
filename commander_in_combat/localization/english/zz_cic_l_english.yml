@@ -1,4 +1,4 @@
-l_english:
+﻿l_english:
  # Modifiers
  commander_active_combatant_tier1_modifier:0 "Commander Active Combatant (Competent)"
  commander_active_combatant_tier1_modifier_desc:0 "This commander personally fights alongside their soldiers on the battlefield."
@@ -11,15 +11,18 @@ l_english:
 
  # Toasts & Notifications
  cic_commander_slays_knight_toast_title:0 "Commander Slays Enemy Knight"
- cic_commander_won_duel_toast_title:0 "Commander Won Battlefield Duel"
- cic_commander_lost_duel_toast_title:0 "Commander Wounded in Battlefield Duel"
+ cic_commander_won_duel_toast_title:0 "Commander Won Single Combat Duel"
+ cic_commander_lost_duel_toast_title:0 "Commander Wounded in Single Combat Duel"
  cic_commander_heroic_charge_toast_title:0 "Commander Leads Heroic Charge"
+ cic_commander_tactical_defense_toast_title:0 "Commander Rallies Tactical Defense"
 
  # Battle Log Events
- commander_killed_enemy_knight:0 "The commander personally cut down an enemy knight in combat!"
- commander_won_duel:0 "The commander engaged the enemy commander in single combat and prevailed!"
- commander_lost_duel:0 "The commander engaged the enemy commander in single combat and was wounded!"
+ commander_killed_enemy_knight:0 "The commander personally cut down an enemy knight in single combat!"
+ commander_won_duel:0 "The commander engaged the enemy commander in single combat duel and prevailed!"
+ commander_lost_duel:0 "The commander engaged the enemy commander in single combat duel and was wounded!"
+ commander_killed_in_duel:0 "The commander engaged the enemy commander in single combat duel and slew them!"
  commander_heroic_charge_event:0 "The commander led a devastating frontline charge into enemy ranks!"
+ commander_tactical_defense_event:0 "The commander expertly reorganized the line, protecting friendly knights and stabilizing the flank!"
 
  # Game Rules Headers & Categories
  game_rules_header_cic_rules:0 "Commanders in Combat"
