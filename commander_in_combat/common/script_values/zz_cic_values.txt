@@ -10,24 +10,24 @@ cic_commander_combat_power = {
 	}
 
 	# Personality Traits Influence
-	if = {
-		limit = { has_trait = brave }
+	modifier = {
 		add = 10
+		has_trait = brave
 	}
-	if = {
-		limit = { has_trait = berserker }
+	modifier = {
 		add = 15
+		has_trait = berserker
 	}
-	if = {
-		limit = { has_trait = wrathful }
+	modifier = {
 		add = 10
+		has_trait = wrathful
 	}
-	if = {
-		limit = { has_trait = lifestyle_blademaster }
+	modifier = {
 		add = 12
+		has_trait = lifestyle_blademaster
 	}
-	if = {
-		limit = { has_trait = craven }
+	modifier = {
 		add = -15
+		has_trait = craven
 	}
 }

@@ -127,13 +127,15 @@ commander_slays_enemy_knight = {
 					}
 				}
 
-				# Send message to right-side notification feed for vs events
-				send_interface_message = {
-					type = msg_combat_event
-					title = cic_commander_slays_knight_toast_title
-					desc = commander_killed_enemy_knight
-					left_icon = scope:commander
-					right_icon = scope:enemy_knight
+				# Send message to killer commander
+				scope:commander = {
+					send_interface_message = {
+						type = msg_combat_event
+						title = "cic_commander_slays_knight_toast_title"
+						desc = "commander_killed_enemy_knight_desc"
+						left_icon = scope:commander
+						right_icon = scope:enemy_knight
+					}
 				}
 			}
 		}
@@ -224,7 +226,7 @@ commander_duel_enemy_commander = {
 					scope:commander.cic_commander_combat_power > scope:enemy_commander.cic_commander_combat_power
 				}
 
-				# Victory in duel
+				# Victory for scope:commander
 				if = {
 					limit = {
 						has_game_rule = cic_risk_deadly
@@ -257,13 +259,26 @@ commander_duel_enemy_commander = {
 					}
 				}
 
-				# Send message to right-side notification feed for vs events
-				send_interface_message = {
-					type = msg_combat_event
-					title = cic_commander_won_duel_toast_title
-					desc = commander_won_duel
-					left_icon = scope:commander
-					right_icon = scope:enemy_commander
+				# Winner (scope:commander) receives Victory Notification
+				scope:commander = {
+					send_interface_message = {
+						type = msg_combat_event
+						title = "cic_commander_won_duel_toast_title"
+						desc = "commander_won_duel_desc"
+						left_icon = scope:commander
+						right_icon = scope:enemy_commander
+					}
+				}
+
+				# Loser (scope:enemy_commander) receives Defeat Notification
+				scope:enemy_commander = {
+					send_interface_message = {
+						type = msg_combat_event
+						title = "cic_commander_lost_duel_toast_title"
+						desc = "commander_lost_duel_desc"
+						left_icon = scope:enemy_commander
+						right_icon = scope:commander
+					}
 				}
 			}
 			else_if = {
@@ -271,7 +286,7 @@ commander_duel_enemy_commander = {
 					scope:enemy_commander.cic_commander_combat_power > scope:commander.cic_commander_combat_power
 				}
 
-				# Defeat in duel
+				# Victory for scope:enemy_commander / Defeat for scope:commander
 				if = {
 					limit = {
 						has_game_rule = cic_risk_safe
@@ -312,13 +327,26 @@ commander_duel_enemy_commander = {
 					}
 				}
 
-				# Send message to right-side notification feed for vs events
-				send_interface_message = {
-					type = msg_combat_event
-					title = cic_commander_lost_duel_toast_title
-					desc = commander_lost_duel
-					left_icon = scope:commander
-					right_icon = scope:enemy_commander
+				# Winner (scope:enemy_commander) receives Victory Notification
+				scope:enemy_commander = {
+					send_interface_message = {
+						type = msg_combat_event
+						title = "cic_commander_won_duel_toast_title"
+						desc = "commander_won_duel_desc"
+						left_icon = scope:enemy_commander
+						right_icon = scope:commander
+					}
+				}
+
+				# Loser (scope:commander) receives Defeat Notification
+				scope:commander = {
+					send_interface_message = {
+						type = msg_combat_event
+						title = "cic_commander_lost_duel_toast_title"
+						desc = "commander_lost_duel_desc"
+						left_icon = scope:commander
+						right_icon = scope:enemy_commander
+					}
 				}
 			}
 			else = {
@@ -404,10 +432,12 @@ commander_heroic_charge = {
 			}
 
 			# Transient Toast for Heroic Charge
-			send_interface_toast = {
-				type = event_toast_effect_good
-				title = cic_commander_heroic_charge_toast_title
-				left_icon = scope:commander
+			scope:commander = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = "cic_commander_heroic_charge_toast_title"
+					left_icon = scope:commander
+				}
 			}
 		}
 	}
@@ -483,10 +513,12 @@ commander_tactical_defense = {
 			}
 
 			# Transient Toast for Tactical Defense
-			send_interface_toast = {
-				type = event_toast_effect_good
-				title = cic_commander_tactical_defense_toast_title
-				left_icon = scope:commander
+			scope:commander = {
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = "cic_commander_tactical_defense_toast_title"
+					left_icon = scope:commander
+				}
 			}
 		}
 	}

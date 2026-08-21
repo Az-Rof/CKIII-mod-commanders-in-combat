@@ -9,20 +9,49 @@
  commander_active_combatant_tier4_modifier:0 "Commander Active Combatant (Legendary Warrior)"
  commander_active_combatant_tier4_modifier_desc:0 "An unbeatable presence on the field, this commander fights like a legendary champion of war."
 
- # Toasts & Notifications
- cic_commander_slays_knight_toast_title:0 "Commander Slays Enemy Knight"
- cic_commander_won_duel_toast_title:0 "Commander Won Single Combat Duel"
- cic_commander_lost_duel_toast_title:0 "Commander Wounded in Single Combat Duel"
- cic_commander_heroic_charge_toast_title:0 "Commander Leads Heroic Charge"
- cic_commander_tactical_defense_toast_title:0 "Commander Rallies Tactical Defense"
+ # Toasts & Interface Message Titles
+ cic_commander_slays_knight_toast_title:0 "Knight Slain in Combat"
+ cic_commander_won_duel_toast_title:0 "Commander Duel Victory"
+ cic_commander_lost_duel_toast_title:0 "Commander Duel Defeat"
+ cic_commander_heroic_charge_toast_title:0 "Heroic Frontline Charge"
+ cic_commander_tactical_defense_toast_title:0 "Tactical Defense Rally"
 
- # Battle Log Events
- commander_killed_enemy_knight:0 "The commander personally cut down an enemy knight in single combat!"
- commander_won_duel:0 "The commander engaged the enemy commander in single combat duel and prevailed!"
- commander_lost_duel:0 "The commander engaged the enemy commander in single combat duel and was wounded!"
- commander_killed_in_duel:0 "The commander engaged the enemy commander in single combat duel and slew them!"
- commander_heroic_charge_event:0 "The commander led a devastating frontline charge into enemy ranks!"
- commander_tactical_defense_event:0 "The commander expertly reorganized the line, protecting friendly knights and stabilizing the flank!"
+ # Battle Events & Notifications (Uses standard CK3 keywords: CHARACTER & TARGET_CHARACTER)
+ commander_killed_enemy_knight:0 "[CHARACTER.GetShortUIName] personally cut down [TARGET_CHARACTER.GetShortUIName] in single combat!"
+ commander_killed_enemy_knight_desc:0 "[CHARACTER.GetShortUIName] engaged [TARGET_CHARACTER.GetShortUIName] on the battlefield and cut [TARGET_CHARACTER.GetHerHim] down!"
+ commander_killed_enemy_knight_friendly:0 "Our commander [CHARACTER.GetShortUIName] cut down the enemy knight [TARGET_CHARACTER.GetShortUIName]!"
+ commander_killed_enemy_knight_friendly_player:0 "You personally cut down [TARGET_CHARACTER.GetShortUIName] in single combat!"
+ commander_killed_enemy_knight_enemy:0 "Enemy commander [CHARACTER.GetShortUIName] cut down our knight [TARGET_CHARACTER.GetShortUIName]!"
+
+ commander_won_duel:0 "[CHARACTER.GetShortUIName] engaged [TARGET_CHARACTER.GetShortUIName] in a commander duel and prevailed!"
+ commander_won_duel_desc:0 "[CHARACTER.GetShortUIName] clashed swords with enemy commander [TARGET_CHARACTER.GetShortUIName] and emerged victorious!"
+ commander_won_duel_friendly:0 "Our commander [CHARACTER.GetShortUIName] defeated enemy commander [TARGET_CHARACTER.GetShortUIName] in single combat!"
+ commander_won_duel_friendly_player:0 "You defeated [TARGET_CHARACTER.GetShortUIName] in a single combat duel!"
+ commander_won_duel_enemy:0 "Enemy commander [CHARACTER.GetShortUIName] bested our commander [TARGET_CHARACTER.GetShortUIName] in single combat!"
+
+ commander_lost_duel:0 "[CHARACTER.GetShortUIName] was wounded in a duel against [TARGET_CHARACTER.GetShortUIName]!"
+ commander_lost_duel_desc:0 "[CHARACTER.GetShortUIName] was overpowered and wounded by enemy commander [TARGET_CHARACTER.GetShortUIName]!"
+ commander_lost_duel_friendly:0 "Our commander [CHARACTER.GetShortUIName] was wounded in single combat by [TARGET_CHARACTER.GetShortUIName]!"
+ commander_lost_duel_friendly_player:0 "You were wounded in single combat against [TARGET_CHARACTER.GetShortUIName]!"
+ commander_lost_duel_enemy:0 "Enemy commander [TARGET_CHARACTER.GetShortUIName] wounded our commander [CHARACTER.GetShortUIName]!"
+
+ commander_killed_in_duel:0 "[CHARACTER.GetShortUIName] slew enemy commander [TARGET_CHARACTER.GetShortUIName] in a single combat duel!"
+ commander_killed_in_duel_desc:0 "[CHARACTER.GetShortUIName] delivered a fatal strike to enemy commander [TARGET_CHARACTER.GetShortUIName]!"
+ commander_killed_in_duel_friendly:0 "Our commander [CHARACTER.GetShortUIName] slew enemy commander [TARGET_CHARACTER.GetShortUIName]!"
+ commander_killed_in_duel_friendly_player:0 "You slew enemy commander [TARGET_CHARACTER.GetShortUIName] in single combat!"
+ commander_killed_in_duel_enemy:0 "Enemy commander [CHARACTER.GetShortUIName] slew our commander [TARGET_CHARACTER.GetShortUIName]!"
+
+ commander_heroic_charge_event:0 "[CHARACTER.GetShortUIName] led a devastating frontline charge into enemy ranks!"
+ commander_heroic_charge_event_desc:0 "[CHARACTER.GetShortUIName] charged bravely ahead, inspiring soldiers and shattering enemy morale!"
+ commander_heroic_charge_event_friendly:0 "Our commander [CHARACTER.GetShortUIName] led a heroic frontline charge!"
+ commander_heroic_charge_event_friendly_player:0 "You led a devastating frontline charge into enemy ranks!"
+ commander_heroic_charge_event_enemy:0 "The enemy commander [CHARACTER.GetShortUIName] launched a fierce charge against our lines!"
+
+ commander_tactical_defense_event:0 "[CHARACTER.GetShortUIName] reorganized the line, protecting friendly knights and stabilizing the flank!"
+ commander_tactical_defense_event_desc:0 "[CHARACTER.GetShortUIName] rallied the shieldwall, protecting friendly knights and reducing casualties!"
+ commander_tactical_defense_event_friendly:0 "Our commander [CHARACTER.GetShortUIName] successfully reorganized the defensive line!"
+ commander_tactical_defense_event_friendly_player:0 "You reorganized the defensive line and stabilized the flank!"
+ commander_tactical_defense_event_enemy:0 "The enemy commander [CHARACTER.GetShortUIName] stabilized their defensive flank!"
 
  # Game Rules Headers & Categories
  game_rules_header_cic_rules:0 "Commanders in Combat"
