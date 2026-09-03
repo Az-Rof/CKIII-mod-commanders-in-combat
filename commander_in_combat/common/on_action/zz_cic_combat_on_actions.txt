@@ -20,6 +20,10 @@ on_combat_start = {
 								is_ai = no
 								has_game_rule = cic_ai_ai_only
 							}
+							AND = {
+								has_game_rule = cic_ai_landless_adventurer
+								is_landless_adventurer = no
+							}
 						}
 					}
 				}

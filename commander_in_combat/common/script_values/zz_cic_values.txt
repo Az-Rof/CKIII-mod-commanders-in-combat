@@ -2,7 +2,7 @@
 
 cic_commander_combat_power = {
 	value = prowess
-	multiply = 2.0
+	multiply = 1.0
 
 	add = {
 		value = martial

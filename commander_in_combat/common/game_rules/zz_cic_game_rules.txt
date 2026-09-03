@@ -1,43 +1,51 @@
-# Game Rules for Commanders in Combat mod
+# Game Rules for Commanders in Combat mod - category "Commanders in Combat" (cic_rules) for easy filtering in lobby
 
 cic_commander_combat_frequency = {
+	categories = {
+		cic_rules
+	}
 	default = cic_freq_normal
 
 	cic_freq_normal = {
-		group = "cic_rules"
 	}
 	cic_freq_high = {
-		group = "cic_rules"
 	}
 	cic_freq_low = {
-		group = "cic_rules"
+	}
+	cic_freq_disable = {
 	}
 }
 
 cic_commander_mortality_risk = {
+	categories = {
+		cic_rules
+	}
 	default = cic_risk_normal
 
 	cic_risk_normal = {
-		group = "cic_rules"
 	}
-	cic_risk_deadly = {
-		group = "cic_rules"
+	cic_risk_low = {
 	}
-	cic_risk_safe = {
-		group = "cic_rules"
+	cic_risk_standard = {
+	}
+	cic_risk_high = {
+	}
+	cic_risk_dead_or_alive = {
 	}
 }
 
 cic_ai_participation = {
+	categories = {
+		cic_rules
+	}
 	default = cic_ai_all
 
 	cic_ai_all = {
-		group = "cic_rules"
 	}
 	cic_ai_player_only = {
-		group = "cic_rules"
 	}
 	cic_ai_ai_only = {
-		group = "cic_rules"
+	}
+	cic_ai_landless_adventurer = {
 	}
 }

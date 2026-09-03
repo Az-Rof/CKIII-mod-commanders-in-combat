@@ -1,7 +1,7 @@
-# 3 Distinct Categories of Commander Combat Actions (Crash-Proof, Performance-Optimized, All Battle Deaths set to death_battle)
+﻿# 3 Distinct Categories of Commander Combat Actions (Crash-Proof, Performance-Optimized, All Battle Deaths set to death_battle)
 
 # Category 1A: Commander Slays Enemy Knight
-commander_slays_enemy_knight = {
+commander_fights_enemy_knight = {
 	type = commander
 
 	is_valid = {
@@ -13,8 +13,9 @@ commander_slays_enemy_knight = {
 		prowess >= 8
 		exists = scope:combat_side
 		exists = scope:combat_side.enemy_side
+		NOT = { has_game_rule = cic_freq_disable }
 
-		# Game Rule: AI Participation
+		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
 		NOR = {
 			AND = {
 				is_ai = yes
@@ -23,6 +24,10 @@ commander_slays_enemy_knight = {
 			AND = {
 				is_ai = no
 				has_game_rule = cic_ai_ai_only
+			}
+			AND = {
+				has_game_rule = cic_ai_landless_adventurer
+				is_landless_adventurer = no
 			}
 		}
 
@@ -46,6 +51,10 @@ commander_slays_enemy_knight = {
 			factor = 0.5
 			has_game_rule = cic_freq_low
 		}
+		modifier = {
+			factor = 0
+			has_game_rule = cic_freq_disable
+		}
 
 		modifier = {
 			factor = {
@@ -54,6 +63,9 @@ commander_slays_enemy_knight = {
 				min = 0.5
 			}
 		}
+
+
+
 		modifier = {
 			factor = 2
 			has_trait = brave
@@ -104,37 +116,173 @@ commander_slays_enemy_knight = {
 					exists = scope:enemy_knight
 					scope:enemy_knight = { is_alive = yes }
 				}
+				# Enemy knight victim - 5 outcomes weighted per mortality risk (Dead or Alive = 100% Killed)
+				if = {
+					limit = { has_game_rule = cic_risk_dead_or_alive } 
+					scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
+					scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+					scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
+					scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+				}
+				else_if = {
+					limit = {
+						has_game_rule = cic_risk_high
+					}
 
-				scope:enemy_knight = {
-					death = {
-						death_reason = death_battle
-						killer = scope:commander
+					# ===== NOTES =====
+					# For type = death, target_right = yes works because the death icon follows the target parameter. 
+					# But for type = wound, the icon always appears on the LEFT. 
+					# In other words: CK3 vanilla does not have a mechanism to display the wound icon on the RIGHT portrait when battle_event is called from scope:combat_side.
+					# In the end, I choose to using combat_side.enemy_side (enemies's POV) for wounded type for the enemy's knight. Because of this, the variable from localization would be ....._enemy
+					# example: commander_enemy_wounded -> commander_enemy_wounded_friendly (for Enemies) and commander_enemy_wounded_enemy (for player) 
+					# ===== END NOTES =====
+
+					random_list = {
+						15 = { # Wounded
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_wounded" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+						}
+						15 = { # Severely
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						20 = { # Brutally
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_brutally_mauled" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_brutally_mauled" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						25 = { # Maimed
+							scope:enemy_knight = { maimed_in_battle_effect = yes }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						25 = { # Killed
+							scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+							# Death: combat_side + target_right = yes -> death icon on RIGHT (enemy_knight = victim)
+							scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
+							# Deprecated: type=death on enemy_side (notification text wrong - says player was killed)
+							# scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:enemy_knight right_portrait = scope:commander type = death } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
 					}
 				}
-
-				scope:commander = {
-					add_prestige = knight_prestige_gain_on_kill
-					knight_increase_prowess_chance_effect = yes
-				}
-
-				scope:combat_side = {
-					battle_event = {
-						key = "commander_killed_enemy_knight"
-						left_portrait = scope:commander
-						right_portrait = scope:enemy_knight
-						type = death
-						target_right = yes
+				else_if = {
+					limit = {
+						has_game_rule = cic_risk_low
+					}
+					random_list = {
+						55 = { # Wounded
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_wounded" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						15 = { # Severely
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						5 = { # Brutally
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_brutally_mauled" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_brutally_mauled" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						20 = { # Maimed
+							scope:enemy_knight = { maimed_in_battle_effect = yes }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						5 = { # Killed
+							scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+							# Death: combat_side + target_right = yes -> death icon on RIGHT (enemy_knight = victim)
+							scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
+							# Deprecated: type=death on enemy_side (notification text wrong - says player was killed)
+							# scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:enemy_knight right_portrait = scope:commander type = death } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
 					}
 				}
-
-				# Send message to killer commander
-				scope:commander = {
-					send_interface_message = {
-						type = msg_combat_event
-						title = "cic_commander_slays_knight_toast_title"
-						desc = "commander_killed_enemy_knight_desc"
-						left_icon = scope:commander
-						right_icon = scope:enemy_knight
+				else = { # Standard
+					random_list = {
+						35 = { # Wounded
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_wounded" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						25 = { # Severely
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						10 = { # Brutally
+							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_brutally_mauled" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_brutally_mauled" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						20 = { # Maimed
+							scope:enemy_knight = { maimed_in_battle_effect = yes }
+							scope:commander = { add_prestige = knight_prestige_gain_on_wound }
+							# Option B: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
+							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
+							# scope:combat_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
+						10 = { # Killed
+							scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
+							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+							# Death: combat_side + target_right = yes -> death icon on RIGHT (enemy_knight = victim)
+							scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
+							# Deprecated: type=death on enemy_side (notification text wrong - says player was killed)
+							# scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:enemy_knight right_portrait = scope:commander type = death } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
+						}
 					}
 				}
 			}
@@ -157,8 +305,9 @@ commander_duel_enemy_commander = {
 		exists = scope:combat_side
 		exists = scope:combat_side.enemy_side
 		exists = scope:combat_side.enemy_side.side_commander
+		NOT = { has_game_rule = cic_freq_disable }
 
-		# Game Rule: AI Participation
+		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
 		NOR = {
 			AND = {
 				is_ai = yes
@@ -167,6 +316,10 @@ commander_duel_enemy_commander = {
 			AND = {
 				is_ai = no
 				has_game_rule = cic_ai_ai_only
+			}
+			AND = {
+				has_game_rule = cic_ai_landless_adventurer
+				is_landless_adventurer = no
 			}
 		}
 
@@ -190,6 +343,11 @@ commander_duel_enemy_commander = {
 			factor = 0.5
 			has_game_rule = cic_freq_low
 		}
+		modifier = {
+			factor = 0
+			has_game_rule = cic_freq_disable
+		}
+
 
 		modifier = {
 			factor = 1.5
@@ -220,138 +378,254 @@ commander_duel_enemy_commander = {
 				save_scope_as = enemy_commander
 			}
 
-			# Compare Commander Combat Power
+			# Compare Commander Combat Power - weighted 5 outcomes per mortality risk (vanilla ref: 00_commander_phase_events.txt wound 25/maim 10/kill 5, knight 100/40/30)
+			# Percentages: Low= W55/S15/B5/M20/K5 | Standard= W35/S25/B10/M20/K10 | High= W15/S15/B20/M25/K25
 			if = {
 				limit = {
 					scope:commander.cic_commander_combat_power > scope:enemy_commander.cic_commander_combat_power
 				}
-
-				# Victory for scope:commander
+				# Victory for scope:commander - enemy is victim (right portrait, target_right)
 				if = {
+					limit = { has_game_rule = cic_risk_dead_or_alive }
+					# Dead or Alive: 100% Killed
+					scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
+					scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+					scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+					scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+					scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+				}
+				else_if = {
 					limit = {
-						has_game_rule = cic_risk_deadly
+						has_game_rule = cic_risk_high
 					}
-					scope:enemy_commander = {
-						death = {
-							death_reason = death_battle
-							killer = scope:commander
+					random_list = {
+						15 = { # Wounded
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						15 = { # Severely Wounded (rank2)
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						20 = { # Brutally Mauled (rank3)
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						25 = { # Maimed
+							scope:enemy_commander = { maimed_in_battle_effect = yes }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						25 = { # Killed
+							scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 						}
 					}
 				}
-				else = {
-					scope:enemy_commander = {
-						increase_wounds_effect = { REASON = fight }
+				else_if = {
+					limit = {
+						has_game_rule = cic_risk_low
+					}
+					random_list = {
+						55 = { # Wounded
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						15 = { # Severely
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						5 = { # Brutally
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						20 = { # Maimed
+							scope:enemy_commander = { maimed_in_battle_effect = yes }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						5 = { # Killed
+							scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
 					}
 				}
-
-				scope:commander = {
-					add_prestige = 100
-					knight_increase_prowess_chance_effect = yes
-				}
-
-				scope:combat_side = {
-					battle_event = {
-						key = "commander_won_duel"
-						left_portrait = scope:commander
-						right_portrait = scope:enemy_commander
-						type = wound
-						target_right = yes
+				else = { # Standard
+					random_list = {
+						35 = { # Wounded
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						25 = { # Severely
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						10 = { # Brutally
+							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						20 = { # Maimed
+							scope:enemy_commander = { maimed_in_battle_effect = yes }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_won_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = wound } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
+						10 = { # Killed
+							scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+						}
 					}
 				}
-
-				# Winner (scope:commander) receives Victory Notification
-				scope:commander = {
-					send_interface_message = {
-						type = msg_combat_event
-						title = "cic_commander_won_duel_toast_title"
-						desc = "commander_won_duel_desc"
-						left_icon = scope:commander
-						right_icon = scope:enemy_commander
-					}
-				}
-
-				# Loser (scope:enemy_commander) receives Defeat Notification
-				scope:enemy_commander = {
-					send_interface_message = {
-						type = msg_combat_event
-						title = "cic_commander_lost_duel_toast_title"
-						desc = "commander_lost_duel_desc"
-						left_icon = scope:enemy_commander
-						right_icon = scope:commander
-					}
-				}
+				scope:commander = { add_prestige = 100 knight_increase_prowess_chance_effect = yes }
 			}
 			else_if = {
 				limit = {
 					scope:enemy_commander.cic_commander_combat_power > scope:commander.cic_commander_combat_power
 				}
-
-				# Victory for scope:enemy_commander / Defeat for scope:commander
+				# Defeat for scope:commander - commander is victim (left portrait, target_left)
 				if = {
+					limit = { has_game_rule = cic_risk_dead_or_alive }
+					scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
+					scope:enemy_commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+					scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
+					scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+					scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+				}
+				else_if = {
 					limit = {
-						has_game_rule = cic_risk_safe
+						has_game_rule = cic_risk_high
 					}
-					scope:commander = {
-						add_stress = 15
+					random_list = {
+						15 = { # Wounded
+							scope:commander = { increase_wounds_effect = { REASON = fight } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						15 = { # Severely
+							scope:commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						20 = { # Brutally
+							scope:commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						25 = { # Maimed
+							scope:commander = { maimed_in_battle_effect = yes }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						25 = { # Killed
+							scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
+							scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
 					}
 				}
 				else_if = {
 					limit = {
-						has_game_rule = cic_risk_deadly
+						has_game_rule = cic_risk_low
 					}
-					scope:commander = {
-						death = {
-							death_reason = death_battle
-							killer = scope:enemy_commander
+					random_list = {
+						55 = { # Wounded
+							scope:commander = { increase_wounds_effect = { REASON = fight } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						15 = { # Severely
+							scope:commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						5 = { # Brutally
+							scope:commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						20 = { # Maimed
+							scope:commander = { maimed_in_battle_effect = yes }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						5 = { # Killed
+							scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
+							scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
 						}
 					}
 				}
-				else = {
-					scope:commander = {
-						increase_wounds_effect = { REASON = fight }
+				else = { # Standard
+					random_list = {
+						35 = { # Wounded
+							scope:commander = { increase_wounds_effect = { REASON = fight } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						25 = { # Severely
+							scope:commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						10 = { # Brutally
+							scope:commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						20 = { # Maimed
+							scope:commander = { maimed_in_battle_effect = yes }
+							scope:combat_side = { battle_event = { key = "commander_lost_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = wound target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
+						10 = { # Killed
+							scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
+							scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
+							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
+							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
+						}
 					}
 				}
-
-				scope:enemy_commander = {
-					add_prestige = 100
-					knight_increase_prowess_chance_effect = yes
-				}
-
-				scope:combat_side = {
-					battle_event = {
-						key = "commander_lost_duel"
-						left_portrait = scope:commander
-						right_portrait = scope:enemy_commander
-						type = wound
-						target_left = yes
-					}
-				}
-
-				# Winner (scope:enemy_commander) receives Victory Notification
-				scope:enemy_commander = {
-					send_interface_message = {
-						type = msg_combat_event
-						title = "cic_commander_won_duel_toast_title"
-						desc = "commander_won_duel_desc"
-						left_icon = scope:enemy_commander
-						right_icon = scope:commander
-					}
-				}
-
-				# Loser (scope:commander) receives Defeat Notification
-				scope:commander = {
-					send_interface_message = {
-						type = msg_combat_event
-						title = "cic_commander_lost_duel_toast_title"
-						desc = "commander_lost_duel_desc"
-						left_icon = scope:commander
-						right_icon = scope:enemy_commander
-					}
-				}
-			}
-			else = {
-				scope:commander = { add_prestige = 25 }
-				scope:enemy_commander = { add_prestige = 25 }
+				scope:enemy_commander = { add_prestige = 100 knight_increase_prowess_chance_effect = yes }
 			}
 		}
 	}
@@ -369,8 +643,9 @@ commander_heroic_charge = {
 		is_incapable = no
 		is_imprisoned = no
 		prowess >= 12
+		NOT = { has_game_rule = cic_freq_disable }
 
-		# Game Rule: AI Participation
+		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
 		NOR = {
 			AND = {
 				is_ai = yes
@@ -379,6 +654,10 @@ commander_heroic_charge = {
 			AND = {
 				is_ai = no
 				has_game_rule = cic_ai_ai_only
+			}
+			AND = {
+				has_game_rule = cic_ai_landless_adventurer
+				is_landless_adventurer = no
 			}
 		}
 	}
@@ -394,6 +673,11 @@ commander_heroic_charge = {
 			factor = 0.5
 			has_game_rule = cic_freq_low
 		}
+		modifier = {
+			factor = 0
+			has_game_rule = cic_freq_disable
+		}
+
 
 		modifier = {
 			factor = 2.0
@@ -415,11 +699,9 @@ commander_heroic_charge = {
 			}
 
 			scope:commander = {
-				add_prestige = 75
-				add_dread = 2
+				add_prestige = knight_prestige_gain_on_wound
 				if = {
 					limit = { has_trait = brave }
-					add_stress = -15
 				}
 			}
 
@@ -427,14 +709,13 @@ commander_heroic_charge = {
 				battle_event = {
 					key = "commander_heroic_charge_event"
 					left_portrait = scope:commander
-					type = death
 				}
 			}
 
 			# Transient Toast for Heroic Charge
 			scope:commander = {
-				send_interface_toast = {
-					type = event_toast_effect_good
+				send_interface_message = {
+					type = msg_combat_event
 					title = "cic_commander_heroic_charge_toast_title"
 					left_icon = scope:commander
 				}
@@ -455,8 +736,9 @@ commander_tactical_defense = {
 		is_incapable = no
 		is_imprisoned = no
 		martial >= 12
+		NOT = { has_game_rule = cic_freq_disable }
 
-		# Game Rule: AI Participation
+		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
 		NOR = {
 			AND = {
 				is_ai = yes
@@ -465,6 +747,10 @@ commander_tactical_defense = {
 			AND = {
 				is_ai = no
 				has_game_rule = cic_ai_ai_only
+			}
+			AND = {
+				has_game_rule = cic_ai_landless_adventurer
+				is_landless_adventurer = no
 			}
 		}
 	}
@@ -480,6 +766,11 @@ commander_tactical_defense = {
 			factor = 0.5
 			has_game_rule = cic_freq_low
 		}
+		modifier = {
+			factor = 0
+			has_game_rule = cic_freq_disable
+		}
+
 
 		modifier = {
 			factor = 1.5
@@ -501,23 +792,152 @@ commander_tactical_defense = {
 			}
 
 			scope:commander = {
-				add_prestige = 50
+				add_prestige = knight_prestige_gain_on_wound
 			}
 
 			scope:combat_side = {
 				battle_event = {
 					key = "commander_tactical_defense_event"
 					left_portrait = scope:commander
-					type = wound
 				}
 			}
 
 			# Transient Toast for Tactical Defense
 			scope:commander = {
-				send_interface_toast = {
-					type = event_toast_effect_good
+				send_interface_message = {
+					type = msg_combat_event
 					title = "cic_commander_tactical_defense_toast_title"
 					left_icon = scope:commander
+				}
+			}
+		}
+	}
+}
+
+
+# Category 4: Commander Combat Mortality & Injury Events (Random injury based on mortality risk, with correct battle_event target)
+commander_combat_injury_event = {
+	type = commander
+
+	is_valid = {
+		exists = root
+		is_alive = yes
+		is_adult = yes
+		NOT = { has_game_rule = cic_freq_disable }
+		has_game_rule = cic_commander_combat_frequency
+		has_game_rule = cic_commander_mortality_risk
+		has_game_rule = cic_ai_participation
+	}
+
+	chance = {
+		base = 100
+		modifier = {
+			factor = 0
+			has_game_rule = cic_freq_disable
+		}
+
+	}
+
+	effect = {
+		save_scope_as = commander
+		# Weighted 5 outcomes ref vanilla: commander_wounded 25 / maimed 10 / killed 5 (00_commander_phase_events.txt:54,165,295) & knight 100/40/30 (00_knight_phase_events.txt:546,758,968)
+		# Low= W55/S15/B5/M20/K5 | Standard= W35/S25/B10/M20/K10 | High= W15/S15/B20/M25/K25 | Dead_or_Alive=100% Killed
+		if = {
+			limit = { has_game_rule = cic_risk_dead_or_alive }
+			# Dead or Alive: 100% Killed
+			scope:commander = { death = { death_reason = death_battle } }
+			scope:combat_side = { battle_event = { key = "commander_killed_no_enemy" left_portrait = scope:commander type = death } }
+		}
+		else_if = {
+			limit = {
+				has_game_rule = cic_risk_high
+			}
+			random_list = {
+				15 = { # Wounded
+					scope:commander = { increase_wounds_effect = { REASON = fight } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander } }
+				}
+				15 = { # Severely
+					scope:commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander } }
+				}
+				20 = { # Brutally
+					scope:commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander } }
+				}
+				25 = { # Maimed
+					scope:commander = { maimed_in_battle_effect = yes }
+					scope:combat_side = { battle_event = { key = "commander_maimed_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander } }
+				}
+				25 = { # Killed
+					scope:commander = { death = { death_reason = death_battle } }
+					scope:combat_side = { battle_event = { key = "commander_killed_no_enemy" left_portrait = scope:commander type = death } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander } }
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				has_game_rule = cic_risk_low
+			}
+			random_list = {
+				55 = { # Wounded
+					scope:commander = { increase_wounds_effect = { REASON = fight } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander } }
+				}
+				15 = { # Severely
+					scope:commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander } }
+				}
+				5 = { # Brutally
+					scope:commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander } }
+				}
+				20 = { # Maimed
+					scope:commander = { maimed_in_battle_effect = yes }
+					scope:combat_side = { battle_event = { key = "commander_maimed_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander } }
+				}
+				5 = { # Killed
+					scope:commander = { death = { death_reason = death_battle } }
+					scope:combat_side = { battle_event = { key = "commander_killed_no_enemy" left_portrait = scope:commander type = death } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander } }
+				}
+			}
+		}
+		else = { # Standard
+			random_list = {
+				35 = { # Wounded
+					scope:commander = { increase_wounds_effect = { REASON = fight } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_wounded_title" desc = "cic_toast_enemy_wounded_desc" left_icon = scope:commander } }
+				}
+				25 = { # Severely
+					scope:commander = { increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank = 1 } } increase_wounds_effect = { REASON = fight } } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander } }
+				}
+				10 = { # Brutally
+					scope:commander = { increase_wounds_effect = { REASON = fight } increase_wounds_effect = { REASON = fight } if = { limit = { has_trait_rank = { trait = wounded rank <= 2 } } increase_wounds_effect = { REASON = fight } } }
+					scope:combat_side = { battle_event = { key = "commander_wounded_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_brutally_title" desc = "cic_toast_enemy_brutally_desc" left_icon = scope:commander } }
+				}
+				20 = { # Maimed
+					scope:commander = { maimed_in_battle_effect = yes }
+					scope:combat_side = { battle_event = { key = "commander_maimed_no_enemy" left_portrait = scope:commander type = wound } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander } }
+				}
+				10 = { # Killed
+					scope:commander = { death = { death_reason = death_battle } }
+					scope:combat_side = { battle_event = { key = "commander_killed_no_enemy" left_portrait = scope:commander type = death } }
+					scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander } }
 				}
 			}
 		}
