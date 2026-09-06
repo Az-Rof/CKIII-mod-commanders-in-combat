@@ -26,8 +26,6 @@ cic_commander_mortality_risk = {
 	}
 	cic_risk_low = {
 	}
-	cic_risk_standard = {
-	}
 	cic_risk_high = {
 	}
 	cic_risk_dead_or_alive = {

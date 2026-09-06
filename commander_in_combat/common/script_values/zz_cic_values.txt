@@ -31,3 +31,27 @@ cic_commander_combat_power = {
 		has_trait = craven
 	}
 }
+
+# How many soldiers a commander is credited with cutting down in a single
+# combat-phase action. Vanilla's knight counter tallies rank-and-file soldiers rather
+# than characters (hence the double-digit numbers in the battle summary), so a flat
+# +1 per event would look wrong next to the knights listed beside it. Prowess scales
+# the result so a renowned warrior visibly out-kills a mediocre one.
+cic_kill_soldier_count = {
+	value = {
+		integer_range = {
+			min = 3
+			max = 12
+		}
+	}
+
+	multiply = {
+		value = prowess
+		divide = 10
+		min = 0.5
+		max = 3
+	}
+
+	# Never award a "kill" that displays as zero.
+	min = 1
+}

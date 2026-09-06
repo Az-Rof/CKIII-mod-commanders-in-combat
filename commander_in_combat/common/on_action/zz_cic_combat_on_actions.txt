@@ -1,8 +1,25 @@
 # On-action handlers for applying commander prowess combat boosts (Player & AI, respecting Game Rules)
-
+# zz_cic_combat_on_actions.txt (versi perbaikan)
 on_combat_start = {
-	effect = {
-		every_side = {
+    on_actions = { cic_on_combat_start_effects }
+}
+on_combat_end_winner = {
+    on_actions = { cic_on_combat_end_cleanup }
+}
+on_combat_end_loser = {
+    on_actions = { cic_on_combat_end_cleanup }   # 1 custom dipakai 2 hook
+}
+
+# kode tier modifier cic, salin apa adanya
+cic_on_combat_start_effects = {
+    effect = {
+        every_side = { 
+			# Reset unconditionally, before the game-rule gate below. A commander who is
+			# excluded by the current rules must not display a tally left over from an
+			# earlier battle.
+			side_commander ?= {
+				cic_reset_battle_kills_effect = yes
+			}
 			if = {
 				limit = {
 					exists = side_commander
@@ -58,30 +75,19 @@ on_combat_start = {
 					}
 				}
 			}
-		}
-	}
+		}   
+    }
 }
 
-on_combat_end_winner = {
-	effect = {
-		every_side_commander = {
+# remove 4 tier modifier
+cic_on_combat_end_cleanup = {
+    effect = {
+        every_side_commander = {  
 			limit = { exists = this }
 			remove_character_modifier = commander_active_combatant_tier1_modifier
 			remove_character_modifier = commander_active_combatant_tier2_modifier
 			remove_character_modifier = commander_active_combatant_tier3_modifier
 			remove_character_modifier = commander_active_combatant_tier4_modifier
-		}
-	}
-}
-
-on_combat_end_loser = {
-	effect = {
-		every_side_commander = {
-			limit = { exists = this }
-			remove_character_modifier = commander_active_combatant_tier1_modifier
-			remove_character_modifier = commander_active_combatant_tier2_modifier
-			remove_character_modifier = commander_active_combatant_tier3_modifier
-			remove_character_modifier = commander_active_combatant_tier4_modifier
-		}
-	}
+		}   
+    }
 }

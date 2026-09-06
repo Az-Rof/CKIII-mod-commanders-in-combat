@@ -1,0 +1,40 @@
+# Commander battle kill-count tracking
+#
+# Vanilla only tracks kills for knights: the battle summary reads
+# RegimentCombatStats.GetTotalKills (gui/window_battle_summary.gui:1880), and each
+# knight owns a regiment slot in the combat simulation. A commander has no regiment
+# entry, so BattleSummaryWindow.GetKnightKills() always returns 0 for them.
+#
+# That number is computed by the engine from KNIGHT_DAMAGE_PER_PROWESS
+# (common/defines/00_defines.txt:608) and cannot be written from script. We therefore
+# keep our own per-battle tally in a character variable and surface it in the GUI.
+#
+# The variable is reset in on_combat_start and deliberately NOT cleared at combat end,
+# because the battle summary window is opened after the fight is over.
+
+# Adds one "slaughter" worth of soldier kills to the current character's battle tally.
+# Call inside a character scope, e.g. scope:commander = { cic_add_kill_effect = yes }
+cic_add_kill_effect = {
+	# Self-initialise: change_variable requires the variable to already exist, and a
+	# commander can join a battle already in progress (on_combat_unit_join_side).
+	if = {
+		limit = { NOT = { has_variable = cic_battle_kills } }
+		set_variable = {
+			name = cic_battle_kills
+			value = 0
+		}
+	}
+
+	change_variable = {
+		name = cic_battle_kills
+		add = cic_kill_soldier_count
+	}
+}
+
+# Resets the tally so a new battle starts from zero.
+cic_reset_battle_kills_effect = {
+	set_variable = {
+		name = cic_battle_kills
+		value = 0
+	}
+}

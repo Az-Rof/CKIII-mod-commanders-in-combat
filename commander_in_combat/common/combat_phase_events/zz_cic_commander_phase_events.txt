@@ -40,12 +40,16 @@ commander_fights_enemy_knight = {
 	}
 
 	chance = {
-		base = 120
+		base = 90
 
 		# Game Rule: Frequency Modifier
 		modifier = {
 			factor = 2.0
 			has_game_rule = cic_freq_high
+		}
+		modifier ={
+			factor = 1
+			has_game_rule = cic_freq_normal
 		}
 		modifier = {
 			factor = 0.5
@@ -120,9 +124,8 @@ commander_fights_enemy_knight = {
 				if = {
 					limit = { has_game_rule = cic_risk_dead_or_alive } 
 					scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
-					scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+					scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes cic_add_kill_effect = yes }
 					scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
-					scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
 				}
 				else_if = {
 					limit = {
@@ -152,7 +155,7 @@ commander_fights_enemy_knight = {
 							# Option: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
 							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
 							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
-							# scope:combat_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							# scope:combat_side = { battle_event = { key = "commander_enemy_severely_wounded" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound } }
 							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_severely_title" desc = "cic_toast_enemy_severely_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
 						}
 						20 = { # Brutally
@@ -170,12 +173,12 @@ commander_fights_enemy_knight = {
 							# Option: type=wound on enemy_side (LEFT=enemy_knight=victim, icon correct)
 							scope:combat_side.enemy_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:enemy_knight right_portrait = scope:commander type = wound } }
 							# Deprecated: target_left=no does not work for type=wound (CK3 hardcodes icon to LEFT)
-							# scope:combat_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound target_left = no target_right = yes } }
+							# scope:combat_side = { battle_event = { key = "commander_enemy_maimed" left_portrait = scope:commander right_portrait = scope:enemy_knight type = wound } }
 							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_knight } }
 						}
 						25 = { # Killed
 							scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
-							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes cic_add_kill_effect = yes }
 							# Death: combat_side + target_right = yes -> death icon on RIGHT (enemy_knight = victim)
 							scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
 							# Deprecated: type=death on enemy_side (notification text wrong - says player was killed)
@@ -227,7 +230,7 @@ commander_fights_enemy_knight = {
 						}
 						5 = { # Killed
 							scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
-							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes cic_add_kill_effect = yes }
 							# Death: combat_side + target_right = yes -> death icon on RIGHT (enemy_knight = victim)
 							scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
 							# Deprecated: type=death on enemy_side (notification text wrong - says player was killed)
@@ -236,7 +239,10 @@ commander_fights_enemy_knight = {
 						}
 					}
 				}
-				else = { # Standard
+				else_if = { # Standard
+					limit = {
+						has_game_rule = cic_risk_normal
+					}
 					random_list = {
 						35 = { # Wounded
 							scope:enemy_knight = { increase_wounds_effect = { REASON = fight } }
@@ -276,7 +282,7 @@ commander_fights_enemy_knight = {
 						}
 						10 = { # Killed
 							scope:enemy_knight = { death = { death_reason = death_battle killer = scope:commander } }
-							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+							scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes cic_add_kill_effect = yes }
 							# Death: combat_side + target_right = yes -> death icon on RIGHT (enemy_knight = victim)
 							scope:combat_side = { battle_event = { key = "commander_killed_enemy_knight" left_portrait = scope:commander right_portrait = scope:enemy_knight type = death target_left = no target_right = yes } }
 							# Deprecated: type=death on enemy_side (notification text wrong - says player was killed)
@@ -328,6 +334,24 @@ commander_duel_enemy_commander = {
 			is_adult = yes
 			is_incapable = no
 			is_imprisoned = no
+
+			# Game Rule: AI Participation - the ENEMY commander must also be eligible.
+			# Without this, a player commander can duel and kill an AI commander who
+			# should be excluded by the same rules that gate the acting commander.
+			NOR = {
+				AND = {
+					is_ai = yes
+					has_game_rule = cic_ai_player_only
+				}
+				AND = {
+					is_ai = no
+					has_game_rule = cic_ai_ai_only
+				}
+				AND = {
+					has_game_rule = cic_ai_landless_adventurer
+					is_landless_adventurer = no
+				}
+			}
 		}
 	}
 
@@ -338,6 +362,10 @@ commander_duel_enemy_commander = {
 		modifier = {
 			factor = 2.0
 			has_game_rule = cic_freq_high
+		}
+		modifier = {
+			factor = 1.0
+			has_game_rule = cic_freq_normal
 		}
 		modifier = {
 			factor = 0.5
@@ -389,8 +417,8 @@ commander_duel_enemy_commander = {
 					limit = { has_game_rule = cic_risk_dead_or_alive }
 					# Dead or Alive: 100% Killed
 					scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
-					scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
-					scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+					scope:commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes cic_add_kill_effect = yes }
+					scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death target_left = yes } }
 					scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
 					scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 				}
@@ -425,7 +453,8 @@ commander_duel_enemy_commander = {
 						}
 						25 = { # Killed
 							scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
-							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+							scope:commander = { cic_add_kill_effect = yes }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death target_left = yes } }
 							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
 							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 						}
@@ -462,13 +491,17 @@ commander_duel_enemy_commander = {
 						}
 						5 = { # Killed
 							scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
-							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+							scope:commander = { cic_add_kill_effect = yes }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death target_left = yes } }
 							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
 							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 						}
 					}
 				}
-				else = { # Standard
+				else_if = { # Standard
+					limit = {
+						has_game_rule = cic_risk_normal
+					}
 					random_list = {
 						35 = { # Wounded
 							scope:enemy_commander = { increase_wounds_effect = { REASON = fight } }
@@ -494,9 +527,10 @@ commander_duel_enemy_commander = {
 							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
 							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_maimed_title" desc = "cic_toast_enemy_maimed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 						}
-						10 = { # Killed
+						10 = { #Killed
 							scope:enemy_commander = { death = { death_reason = death_battle killer = scope:commander } }
-							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death } }
+							scope:commander = { cic_add_kill_effect = yes }
+							scope:combat_side.enemy_side = { battle_event = { key = "commander_killed_in_duel" left_portrait = scope:enemy_commander right_portrait = scope:commander type = death target_left = yes } }
 							scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
 							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 						}
@@ -512,7 +546,7 @@ commander_duel_enemy_commander = {
 				if = {
 					limit = { has_game_rule = cic_risk_dead_or_alive }
 					scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
-					scope:enemy_commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes }
+					scope:enemy_commander = { add_prestige = knight_prestige_gain_on_kill knight_increase_prowess_chance_effect = yes cic_add_kill_effect = yes }
 					scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
 					scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 					scope:commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
@@ -548,6 +582,7 @@ commander_duel_enemy_commander = {
 						}
 						25 = { # Killed
 							scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
+							scope:enemy_commander = { cic_add_kill_effect = yes }
 							scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
 							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
@@ -585,13 +620,17 @@ commander_duel_enemy_commander = {
 						}
 						5 = { # Killed
 							scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
+							scope:enemy_commander = { cic_add_kill_effect = yes }
 							scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
 							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
 						}
 					}
 				}
-				else = { # Standard
+				else_if = { # Standard
+					limit = {
+						has_game_rule = cic_risk_normal
+					}
 					random_list = {
 						35 = { # Wounded
 							scope:commander = { increase_wounds_effect = { REASON = fight } }
@@ -619,6 +658,7 @@ commander_duel_enemy_commander = {
 						}
 						10 = { # Killed
 							scope:commander = { death = { death_reason = death_battle killer = scope:enemy_commander } }
+							scope:enemy_commander = { cic_add_kill_effect = yes }
 							scope:combat_side = { battle_event = { key = "commander_slain_in_duel" left_portrait = scope:commander right_portrait = scope:enemy_commander type = death target_left = yes } }
 							scope:enemy_commander = { send_interface_message = { type = msg_combat_event title = "cic_toast_enemy_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:enemy_commander right_icon = scope:commander } }
 							scope:commander = { send_interface_message = { type = msg_combat_event_bad title = "cic_toast_self_killed_title" desc = "cic_toast_enemy_killed_desc" left_icon = scope:commander right_icon = scope:enemy_commander } }
@@ -632,187 +672,187 @@ commander_duel_enemy_commander = {
 }
 
 
-# Category 2: Heroic Action (Frontline Charge & Enemy Morale Shatter - Kept as Toast)
-commander_heroic_charge = {
-	type = commander
-
-	is_valid = {
-		exists = root
-		is_alive = yes
-		is_adult = yes
-		is_incapable = no
-		is_imprisoned = no
-		prowess >= 12
-		NOT = { has_game_rule = cic_freq_disable }
-
-		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
-		NOR = {
-			AND = {
-				is_ai = yes
-				has_game_rule = cic_ai_player_only
-			}
-			AND = {
-				is_ai = no
-				has_game_rule = cic_ai_ai_only
-			}
-			AND = {
-				has_game_rule = cic_ai_landless_adventurer
-				is_landless_adventurer = no
-			}
-		}
-	}
-
-	chance = {
-		base = 100
-
-		modifier = {
-			factor = 2.0
-			has_game_rule = cic_freq_high
-		}
-		modifier = {
-			factor = 0.5
-			has_game_rule = cic_freq_low
-		}
-		modifier = {
-			factor = 0
-			has_game_rule = cic_freq_disable
-		}
-
-
-		modifier = {
-			factor = 2.0
-			has_trait = brave
-		}
-		modifier = {
-			factor = 2.5
-			has_trait = berserker
-		}
-	}
-
-	effect = {
-		save_scope_as = commander
-
-		if = {
-			limit = {
-				exists = scope:commander
-				scope:commander = { is_alive = yes }
-			}
-
-			scope:commander = {
-				add_prestige = knight_prestige_gain_on_wound
-				if = {
-					limit = { has_trait = brave }
-				}
-			}
-
-			scope:combat_side = {
-				battle_event = {
-					key = "commander_heroic_charge_event"
-					left_portrait = scope:commander
-				}
-			}
-
-			# Transient Toast for Heroic Charge
-			scope:commander = {
-				send_interface_message = {
-					type = msg_combat_event
-					title = "cic_commander_heroic_charge_toast_title"
-					left_icon = scope:commander
-				}
-			}
-		}
-	}
-}
-
-
-# Category 3: Tactical Defensive Action (Flank Reorganization - Kept as Toast)
-commander_tactical_defense = {
-	type = commander
-
-	is_valid = {
-		exists = root
-		is_alive = yes
-		is_adult = yes
-		is_incapable = no
-		is_imprisoned = no
-		martial >= 12
-		NOT = { has_game_rule = cic_freq_disable }
-
-		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
-		NOR = {
-			AND = {
-				is_ai = yes
-				has_game_rule = cic_ai_player_only
-			}
-			AND = {
-				is_ai = no
-				has_game_rule = cic_ai_ai_only
-			}
-			AND = {
-				has_game_rule = cic_ai_landless_adventurer
-				is_landless_adventurer = no
-			}
-		}
-	}
-
-	chance = {
-		base = 90
-
-		modifier = {
-			factor = 2.0
-			has_game_rule = cic_freq_high
-		}
-		modifier = {
-			factor = 0.5
-			has_game_rule = cic_freq_low
-		}
-		modifier = {
-			factor = 0
-			has_game_rule = cic_freq_disable
-		}
-
-
-		modifier = {
-			factor = 1.5
-			martial >= 18
-		}
-		modifier = {
-			factor = 1.5
-			has_trait = patient
-		}
-	}
-
-	effect = {
-		save_scope_as = commander
-
-		if = {
-			limit = {
-				exists = scope:commander
-				scope:commander = { is_alive = yes }
-			}
-
-			scope:commander = {
-				add_prestige = knight_prestige_gain_on_wound
-			}
-
-			scope:combat_side = {
-				battle_event = {
-					key = "commander_tactical_defense_event"
-					left_portrait = scope:commander
-				}
-			}
-
-			# Transient Toast for Tactical Defense
-			scope:commander = {
-				send_interface_message = {
-					type = msg_combat_event
-					title = "cic_commander_tactical_defense_toast_title"
-					left_icon = scope:commander
-				}
-			}
-		}
-	}
-}
+# # Category 2: Heroic Action (Frontline Charge & Enemy Morale Shatter - Kept as Toast)
+# commander_heroic_charge = {
+# 	type = commander
+# 
+# 	is_valid = {
+# 		exists = root
+# 		is_alive = yes
+# 		is_adult = yes
+# 		is_incapable = no
+# 		is_imprisoned = no
+# 		prowess >= 12
+# 		NOT = { has_game_rule = cic_freq_disable }
+# 
+# 		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
+# 		NOR = {
+# 			AND = {
+# 				is_ai = yes
+# 				has_game_rule = cic_ai_player_only
+# 			}
+# 			AND = {
+# 				is_ai = no
+# 				has_game_rule = cic_ai_ai_only
+# 			}
+# 			AND = {
+# 				has_game_rule = cic_ai_landless_adventurer
+# 				is_landless_adventurer = no
+# 			}
+# 		}
+# 	}
+# 
+# 	chance = {
+# 		base = 90
+# 
+# 		modifier = {
+# 			factor = 2.0
+# 			has_game_rule = cic_freq_high
+# 		}
+# 		modifier = {
+# 			factor = 0.5
+# 			has_game_rule = cic_freq_low
+# 		}
+# 		modifier = {
+# 			factor = 0
+# 			has_game_rule = cic_freq_disable
+# 		}
+# 
+# 
+# 		modifier = {
+# 			factor = 2.0
+# 			has_trait = brave
+# 		}
+# 		modifier = {
+# 			factor = 2.5
+# 			has_trait = berserker
+# 		}
+# 	}
+# 
+# 	effect = {
+# 		save_scope_as = commander
+# 
+# 		if = {
+# 			limit = {
+# 				exists = scope:commander
+# 				scope:commander = { is_alive = yes }
+# 			}
+# 
+# 			scope:commander = {
+# 				add_prestige = knight_prestige_gain_on_wound
+# 				if = {
+# 					limit = { has_trait = brave }
+# 				}
+# 			}
+# 
+# 			scope:combat_side = {
+# 				battle_event = {
+# 					key = "commander_heroic_charge_event"
+# 					left_portrait = scope:commander
+# 				}
+# 			}
+# 
+# 			# Transient Toast for Heroic Charge
+# 			scope:commander = {
+# 				send_interface_message = {
+# 					type = msg_combat_event
+# 					title = "cic_commander_heroic_charge_toast_title"
+# 					left_icon = scope:commander
+# 				}
+# 			}
+# 		}
+# 	}
+# }
+# 
+# 
+# # Category 3: Tactical Defensive Action (Flank Reorganization - Kept as Toast)
+# commander_tactical_defense = {
+# 	type = commander
+# 
+# 	is_valid = {
+# 		exists = root
+# 		is_alive = yes
+# 		is_adult = yes
+# 		is_incapable = no
+# 		is_imprisoned = no
+# 		martial >= 12
+# 		NOT = { has_game_rule = cic_freq_disable }
+# 
+# 		# Game Rule: AI Participation - Player Only / AI Only / Landless Adventurer (only landless can trigger)
+# 		NOR = {
+# 			AND = {
+# 				is_ai = yes
+# 				has_game_rule = cic_ai_player_only
+# 			}
+# 			AND = {
+# 				is_ai = no
+# 				has_game_rule = cic_ai_ai_only
+# 			}
+# 			AND = {
+# 				has_game_rule = cic_ai_landless_adventurer
+# 				is_landless_adventurer = no
+# 			}
+# 		}
+# 	}
+# 
+# 	chance = {
+# 		base = 90
+# 
+# 		modifier = {
+# 			factor = 2.0
+# 			has_game_rule = cic_freq_high
+# 		}
+# 		modifier = {
+# 			factor = 0.5
+# 			has_game_rule = cic_freq_low
+# 		}
+# 		modifier = {
+# 			factor = 0
+# 			has_game_rule = cic_freq_disable
+# 		}
+# 
+# 
+# 		modifier = {
+# 			factor = 1.5
+# 			martial >= 18
+# 		}
+# 		modifier = {
+# 			factor = 1.5
+# 			has_trait = patient
+# 		}
+# 	}
+# 
+# 	effect = {
+# 		save_scope_as = commander
+# 
+# 		if = {
+# 			limit = {
+# 				exists = scope:commander
+# 				scope:commander = { is_alive = yes }
+# 			}
+# 
+# 			scope:commander = {
+# 				add_prestige = knight_prestige_gain_on_wound
+# 			}
+# 
+# 			scope:combat_side = {
+# 				battle_event = {
+# 					key = "commander_tactical_defense_event"
+# 					left_portrait = scope:commander
+# 				}
+# 			}
+# 
+# 			# Transient Toast for Tactical Defense
+# 			scope:commander = {
+# 				send_interface_message = {
+# 					type = msg_combat_event
+# 					title = "cic_commander_tactical_defense_toast_title"
+# 					left_icon = scope:commander
+# 				}
+# 			}
+# 		}
+# 	}
+# }
 
 
 # Category 4: Commander Combat Mortality & Injury Events (Random injury based on mortality risk, with correct battle_event target)
@@ -830,7 +870,7 @@ commander_combat_injury_event = {
 	}
 
 	chance = {
-		base = 100
+		base = 90
 		modifier = {
 			factor = 0
 			has_game_rule = cic_freq_disable
@@ -912,7 +952,11 @@ commander_combat_injury_event = {
 				}
 			}
 		}
-		else = { # Standard
+		else_if = { # Standard
+			limit = {
+				has_game_rule = cic_risk_normal
+			}
+
 			random_list = {
 				35 = { # Wounded
 					scope:commander = { increase_wounds_effect = { REASON = fight } }
