@@ -1,4 +1,5 @@
-version="1.3"
+version="1.4"
+picture="Thumbnail.png"
 tags={
 	"Gameplay"
 	"Warfare"

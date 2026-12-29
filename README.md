@@ -1,7 +1,7 @@
 # Crusader Kings III mod: Commander in Combat
 
 ![CK3](https://img.shields.io/badge/Game-Crusader%20Kings%20III-darkred)
-![Version](https://img.shields.io/badge/Version-1.19.*-blue)
+![Version](https://img.shields.io/badge/Version-1.4-blue)
 ![Status](https://img.shields.io/badge/Status-Releases-green)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
