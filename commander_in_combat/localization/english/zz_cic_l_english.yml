@@ -165,7 +165,7 @@
  setting_cic_risk_normal:0 "Standard Risk"
  setting_cic_risk_normal_desc:0 "Commanders suffer standard wounds and risks in combat duels."
  setting_cic_risk_low:0 "Low Risk"
- setting_cic_risk_standard_desc:0 "Commanders face normal combat risks and injuries."
+ setting_cic_risk_low_desc:0 "Low Risk favors ordinary wounds. Severe wounds and death are less likely, though maiming can still occur."
  setting_cic_risk_high:0 "High Risk (Deadly)"
  setting_cic_risk_high_desc:0 "Commanders face high chance of severe injuries or death in combat."
  setting_cic_risk_dead_or_alive:0 "Dead or Alive"
