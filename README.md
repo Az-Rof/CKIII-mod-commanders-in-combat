@@ -7,7 +7,7 @@
 
 ## Overview
 
-Commander in Combat makes commanders active participants on the battlefield.
+Commanders in Combat makes commanders active participants on the battlefield.
 
 Instead of remaining safely behind the army, commanders now have the opportunity to personally engage enemy commanders and knights during battle. Every engagement carries real risks, allowing commanders to be wounded, maimed, or killed.
 
